@@ -2,7 +2,7 @@
 
 namespace RadiationProtection
 {
-    /// Klasa przechowująca parametry promieniowania i obliczająca dawkę pochłoniętą.
+    // Klasa przechowująca parametry promieniowania i obliczająca dawkę pochłoniętą.
     public class RadiationParameters
     {
         public double Exposure { get; set; } // Ekspozycja (C/kg)
@@ -11,7 +11,7 @@ namespace RadiationProtection
         public double Time { get; set; } // Czas ekspozycji (h)
         public double RadiationWeightingFactor { get; set; } // Współczynnik wagowy promieniowania
 
-        /// Konstruktor inicjalizujący parametry promieniowania.
+        // Konstruktor inicjalizujący parametry promieniowania.
         public RadiationParameters(double exposure, double doseRate, double time, double radiationWeightingFactor)
         {
             Exposure = exposure;
@@ -20,14 +20,14 @@ namespace RadiationProtection
             RadiationWeightingFactor = radiationWeightingFactor;
         }
 
-        /// Metoda obliczająca dawkę pochłoniętą na podstawie mocy dawki i czasu.
+        // Metoda obliczająca dawkę pochłoniętą na podstawie mocy dawki i czasu.
         public void CalculateAbsorbedDose()
         {
             AbsorbedDose = DoseRate * Time;
         }
 
-        /// Metoda obliczająca równoważnik dawki (Sv).
-        ///Zwraca równoważnik dawki w siwertach.
+        // Metoda obliczająca równoważnik dawki (Sv).
+        //Zwraca równoważnik dawki w siwertach.
         public double CalculateEquivalentDose()
         {
             return AbsorbedDose * RadiationWeightingFactor;

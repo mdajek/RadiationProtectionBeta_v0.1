@@ -37,6 +37,19 @@ namespace RadiationProtection
                 textBoxEquivalentDose.Text += $" ({equivalentDoseRem:F2} rem)";
             }
         }
+        private void InfoIconTissue_MouseHover(object sender, EventArgs e)
+        {
+            toolTipInfo.SetToolTip(infoIconTissue, WeightingFactors.GetTissueFactorsInfo());
+        }
+
+        private void CheckBoxConvertUnits_CheckedChanged(object sender, EventArgs e)
+        {
+            ButtonCalculateDose_Click(sender, e);
+        }
+        private void InfoIconRadiation_MouseHover(object sender, EventArgs e)
+        {
+            toolTipInfo.SetToolTip(infoIconRadiation, WeightingFactors.GetRadiationFactorsInfo());
+        }
 
         private void ButtonGenerateReport_Click(object sender, EventArgs e)
         {
@@ -64,10 +77,6 @@ namespace RadiationProtection
             reportGenerator.SaveReport(person, radiationParams);
 
             MessageBox.Show("Raport zosta³ zapisany!", "Sukces", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-        private void CheckBoxConvertUnits_CheckedChanged(object sender, EventArgs e)
-        {
-            ButtonCalculateDose_Click(sender, e); // Automatyczne przeliczenie po zmianie
         }
     }
 }

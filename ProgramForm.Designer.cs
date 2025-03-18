@@ -12,16 +12,20 @@ namespace RadiationProtection
         private System.Windows.Forms.Label labelFirstName, labelLastName, labelAge, labelWeight, labelHeight;
         private System.Windows.Forms.TextBox textBoxFirstName, textBoxLastName, textBoxAge, textBoxWeight, textBoxHeight;
 
-        private System.Windows.Forms.Label labelExposure, labelDoseRate, labelTime, labelWeightingFactor, labelAbsorbedDose, labelEquivalentDose;
-        private System.Windows.Forms.TextBox textBoxExposure, textBoxDoseRate, textBoxTime, textBoxWeightingFactor, textBoxAbsorbedDose, textBoxEquivalentDose;
+        private System.Windows.Forms.Label labelExposure, labelDoseRate, labelTime, labelWeightingFactor, labelAbsorbedDose, labelEquivalentDose, labelRadiationFactor;
+        private System.Windows.Forms.TextBox textBoxExposure, textBoxDoseRate, textBoxTime, textBoxWeightingFactor, textBoxAbsorbedDose, textBoxEquivalentDose, textBoxRadiationFactor;
         private System.Windows.Forms.Button buttonCalculateDose;
         private System.Windows.Forms.Button buttonGenerateReport;
         private System.Windows.Forms.CheckBox checkBoxConvertUnits;
 
+        private System.Windows.Forms.PictureBox infoIconTissue;
+        private System.Windows.Forms.PictureBox infoIconRadiation;
+        private System.Windows.Forms.ToolTip toolTipInfo;
+
         private void InitializeComponent()
         {
-            // === Powiększamy okno ===
-            this.ClientSize = new Size(750, 600);
+            // === okno główne programu ===
+            this.ClientSize = new Size(750, 650);
             this.Text = "Ochrona Radiologiczna - Dane i Obliczenia";
 
             // === Grupa danych osobowych ===
@@ -60,7 +64,7 @@ namespace RadiationProtection
             groupBoxRadiationData = new GroupBox();
             groupBoxRadiationData.Text = "Obliczenia dawki promieniowania";
             groupBoxRadiationData.Location = new Point(20, 250);
-            groupBoxRadiationData.Size = new Size(650, 250);
+            groupBoxRadiationData.Size = new Size(650, 300);
 
             labelExposure = new Label() { Text = "Ekspozycja (C/kg):", Location = new Point(20, 30), AutoSize = true };
             textBoxExposure = new TextBox() { Location = new Point(220, 30), Width = 200 };
@@ -71,27 +75,29 @@ namespace RadiationProtection
             labelTime = new Label() { Text = "Czas ekspozycji (h):", Location = new Point(20, 90), AutoSize = true };
             textBoxTime = new TextBox() { Location = new Point(220, 90), Width = 200 };
 
-            labelWeightingFactor = new Label() { Text = "Współczynnik wagowy:", Location = new Point(20, 120), AutoSize = true };
+            labelWeightingFactor = new Label() { Text = "Współczynnik wagowy tkanek:", Location = new Point(20, 120), AutoSize = true };
             textBoxWeightingFactor = new TextBox() { Location = new Point(220, 120), Width = 200 };
 
-            buttonCalculateDose = new Button() { Text = "Oblicz dawkę", Location = new Point(150, 160), Width = 150 };
-            buttonCalculateDose.Click += new EventHandler(this.ButtonCalculateDose_Click);
+            // Ikona informacji dla współczynnika tkanek
+            infoIconTissue = new PictureBox();
+            infoIconTissue.Image = SystemIcons.Information.ToBitmap();
+            infoIconTissue.Location = new Point(430, 120);
+            infoIconTissue.Size = new Size(20, 20);
+            infoIconTissue.SizeMode = PictureBoxSizeMode.StretchImage;
+            infoIconTissue.MouseHover += new EventHandler(this.InfoIconTissue_MouseHover);
 
-            labelAbsorbedDose = new Label() { Text = "Dawka pochłonięta (Gy):", Location = new Point(20, 190), AutoSize = true };
-            textBoxAbsorbedDose = new TextBox() { Location = new Point(220, 190), Width = 200, ReadOnly = true };
+            labelRadiationFactor = new Label() { Text = "Współczynnik wagowy\npromieniowania:", Location = new Point(20, 150), AutoSize = true };
+            textBoxRadiationFactor = new TextBox() { Location = new Point(220, 150), Width = 200 };
 
-            labelEquivalentDose = new Label() { Text = "Równoważnik dawki (Sv):", Location = new Point(20, 220), AutoSize = true };
-            textBoxEquivalentDose = new TextBox() { Location = new Point(220, 220), Width = 200, ReadOnly = true };
+            // Ikona informacji dla współczynnika promieniowania
+            infoIconRadiation = new PictureBox();
+            infoIconRadiation.Image = SystemIcons.Information.ToBitmap();
+            infoIconRadiation.Location = new Point(430, 150);
+            infoIconRadiation.Size = new Size(20, 20);
+            infoIconRadiation.SizeMode = PictureBoxSizeMode.StretchImage;
+            infoIconRadiation.MouseHover += new EventHandler(this.InfoIconRadiation_MouseHover);
 
-            // === CheckBox do konwersji jednostek ===
-            checkBoxConvertUnits = new CheckBox();
-            checkBoxConvertUnits.Location = new System.Drawing.Point(450, 190);
-            checkBoxConvertUnits.Name = "checkBoxConvertUnits";
-            checkBoxConvertUnits.Size = new System.Drawing.Size(200, 40);
-            checkBoxConvertUnits.Text = "Pokaż wyniki w jednostkach\nalternatywnych";
-            checkBoxConvertUnits.AutoSize = false;
-            checkBoxConvertUnits.CheckedChanged += new System.EventHandler(this.CheckBoxConvertUnits_CheckedChanged);
-
+            // Dodajemy elementy do formularza
             groupBoxRadiationData.Controls.Add(labelExposure);
             groupBoxRadiationData.Controls.Add(textBoxExposure);
             groupBoxRadiationData.Controls.Add(labelDoseRate);
@@ -100,20 +106,33 @@ namespace RadiationProtection
             groupBoxRadiationData.Controls.Add(textBoxTime);
             groupBoxRadiationData.Controls.Add(labelWeightingFactor);
             groupBoxRadiationData.Controls.Add(textBoxWeightingFactor);
-            groupBoxRadiationData.Controls.Add(buttonCalculateDose);
+            groupBoxRadiationData.Controls.Add(infoIconTissue);
+            groupBoxRadiationData.Controls.Add(labelRadiationFactor);
+            groupBoxRadiationData.Controls.Add(textBoxRadiationFactor);
+            groupBoxRadiationData.Controls.Add(infoIconRadiation);
+
+            // Inicjalizacja toolTip
+            toolTipInfo = new ToolTip();
+
+            // Pole do wyświetlania dawki pochłoniętej
+            labelAbsorbedDose = new Label() { Text = "Dawka pochłonięta (Gy):", Location = new Point(20, 180), AutoSize = true };
+            textBoxAbsorbedDose = new TextBox() { Location = new Point(220, 180), Width = 200, ReadOnly = true };
+
+            // Pole do wyświetlania równoważnika dawki
+            labelEquivalentDose = new Label() { Text = "Równoważnik dawki (Sv):", Location = new Point(20, 210), AutoSize = true };
+            textBoxEquivalentDose = new TextBox() { Location = new Point(220, 210), Width = 200, ReadOnly = true };
+
+            // CheckBox do konwersji jednostek
+            checkBoxConvertUnits = new CheckBox() { Text = "Pokaż jednostki alternatywne", Location = new Point(20, 240), AutoSize = true };
+            checkBoxConvertUnits.CheckedChanged += new EventHandler(this.CheckBoxConvertUnits_CheckedChanged);
+
+            // Dodanie kontrolek do groupBoxRadiationData
             groupBoxRadiationData.Controls.Add(labelAbsorbedDose);
             groupBoxRadiationData.Controls.Add(textBoxAbsorbedDose);
             groupBoxRadiationData.Controls.Add(labelEquivalentDose);
             groupBoxRadiationData.Controls.Add(textBoxEquivalentDose);
             groupBoxRadiationData.Controls.Add(checkBoxConvertUnits);
 
-            // === Przycisk Generuj Raport ===
-            buttonGenerateReport = new Button();
-            buttonGenerateReport.Text = "Generuj raport";
-            buttonGenerateReport.Location = new Point(20, 520);
-            buttonGenerateReport.Size = new Size(150, 30);
-            buttonGenerateReport.Click += new EventHandler(ButtonGenerateReport_Click);
-            Controls.Add(buttonGenerateReport);
 
             // Dodanie grup do formularza
             this.Controls.Add(groupBoxPersonalData);
