@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace RadiationProtectionBeta_v0._1
+namespace RadiationProtection
 {
     /// Klasa konwertująca jednostki związane z promieniowaniem.
     public static class UnitConverter

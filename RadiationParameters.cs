@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace RadiationProtectionBeta_v0._1
+namespace RadiationProtection
 {
     /// Klasa przechowująca parametry promieniowania i obliczająca dawkę pochłoniętą.
     public class RadiationParameters

@@ -2,7 +2,7 @@ using System;
 using System.Windows.Forms;
 using static System.Windows.Forms.DataFormats;
 
-namespace RadiationProtectionBeta_v0._1
+namespace RadiationProtection
 {
     static class Program
     {
