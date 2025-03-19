@@ -21,6 +21,8 @@ namespace RadiationProtection
             { "Jelito grube", 0.12 },
             { "Skóra", 0.01 },
             { "Powierzchnia kości", 0.01 },
+            { "Mózg", 0.01 },
+            { "Gruczoły ślinowe", 0.01 },
             { "Pozostałe", 0.05 }
         };
 

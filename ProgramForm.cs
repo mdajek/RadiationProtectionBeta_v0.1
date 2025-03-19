@@ -15,18 +15,19 @@ namespace RadiationProtection
             if (!double.TryParse(textBoxExposure.Text, out double exposure) ||
                 !double.TryParse(textBoxDoseRate.Text, out double doseRate) ||
                 !double.TryParse(textBoxTime.Text, out double time) ||
-                !double.TryParse(textBoxWeightingFactor.Text, out double weightingFactor))
+                !double.TryParse(textBoxRadiationFactor.Text, out double radiationFactor) ||
+                !double.TryParse(textBoxTissueFactor.Text, out double tissueFactor))
             {
                 MessageBox.Show("Niepoprawne dane wejœciowe!", "B³¹d", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-            RadiationParameters radiationParams = new RadiationParameters(exposure, doseRate, time, weightingFactor);
+            RadiationParameters radiationParams = new RadiationParameters(exposure, doseRate, time, radiationFactor);
             radiationParams.CalculateAbsorbedDose();
-            double equivalentDose = radiationParams.CalculateEquivalentDose();
+            double equivalentDose = radiationParams.CalculateEquivalentDose() * tissueFactor;
 
-            textBoxAbsorbedDose.Text = radiationParams.AbsorbedDose.ToString("F4") + " Gy";
-            textBoxEquivalentDose.Text = equivalentDose.ToString("F4") + " Sv";
+            textBoxAbsorbedDose.Text = $"{radiationParams.AbsorbedDose:F4} Gy";
+            textBoxEquivalentDose.Text = $"{equivalentDose:F4} Sv";
 
             if (checkBoxConvertUnits.Checked)
             {
@@ -37,18 +38,20 @@ namespace RadiationProtection
                 textBoxEquivalentDose.Text += $" ({equivalentDoseRem:F2} rem)";
             }
         }
+
         private void InfoIconTissue_MouseHover(object sender, EventArgs e)
         {
             toolTipInfo.SetToolTip(infoIconTissue, WeightingFactors.GetTissueFactorsInfo());
         }
 
-        private void CheckBoxConvertUnits_CheckedChanged(object sender, EventArgs e)
-        {
-            ButtonCalculateDose_Click(sender, e);
-        }
         private void InfoIconRadiation_MouseHover(object sender, EventArgs e)
         {
             toolTipInfo.SetToolTip(infoIconRadiation, WeightingFactors.GetRadiationFactorsInfo());
+        }
+
+        private void CheckBoxConvertUnits_CheckedChanged(object sender, EventArgs e)
+        {
+            ButtonCalculateDose_Click(sender, e);
         }
 
         private void ButtonGenerateReport_Click(object sender, EventArgs e)
@@ -56,7 +59,8 @@ namespace RadiationProtection
             if (!double.TryParse(textBoxExposure.Text, out double exposure) ||
                 !double.TryParse(textBoxDoseRate.Text, out double doseRate) ||
                 !double.TryParse(textBoxTime.Text, out double time) ||
-                !double.TryParse(textBoxWeightingFactor.Text, out double weightingFactor))
+                !double.TryParse(textBoxRadiationFactor.Text, out double radiationFactor) ||
+                !double.TryParse(textBoxTissueFactor.Text, out double tissueFactor))
             {
                 MessageBox.Show("Niepoprawne dane wejœciowe!", "B³¹d", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
@@ -70,13 +74,23 @@ namespace RadiationProtection
                 double.TryParse(textBoxHeight.Text, out double height) ? height : 0
             );
 
-            RadiationParameters radiationParams = new RadiationParameters(exposure, doseRate, time, weightingFactor);
+            RadiationParameters radiationParams = new RadiationParameters(exposure, doseRate, time, radiationFactor);
             radiationParams.CalculateAbsorbedDose();
+            double equivalentDose = radiationParams.CalculateEquivalentDose() * tissueFactor;
 
-            ReportGenerator reportGenerator = new ReportGenerator();
-            reportGenerator.SaveReport(person, radiationParams);
+            SaveFileDialog saveFileDialog = new SaveFileDialog
+            {
+                Filter = "Pliki tekstowe (*.txt)|*.txt",
+                Title = "Zapisz raport",
+                FileName = "RaportRadiologiczny.txt"
+            };
 
-            MessageBox.Show("Raport zosta³ zapisany!", "Sukces", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                ReportGenerator reportGenerator = new ReportGenerator(saveFileDialog.FileName);
+                reportGenerator.SaveReport(person, radiationParams);
+                MessageBox.Show("Raport zosta³ zapisany!", "Sukces", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
         }
     }
 }
